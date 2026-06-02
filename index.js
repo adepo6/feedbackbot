@@ -11,7 +11,7 @@ if (!BOT_TOKEN || !ADMIN_GROUP_ID) {
 }
 
 const bot = new Telegraf(BOT_TOKEN);
-
+const ADMIN_GROUP_ID = -1003847184413;
 // Welcome message
 bot.start((ctx) => {
   if (ctx.chat.type !== 'private') return;
