@@ -1,21 +1,154 @@
-require('dotenv').config(); // 👈 This links your .env file to your code
+
+// const { Telegraf } = require('telegraf');
+
+// // ==========================================
+// // CONFIGURATION (Paste your real values here)
+// // ==========================================
+
+
+// // Safety check to ensure placeholders were replaced
+// if (BOT_TOKEN.includes("YOUR_ACTUAL")) {
+//   console.error("❌ Error: Please paste your real bot token inside the quotes on line 6!");
+//   process.exit(1);
+// }
+
+// const bot = new Telegraf(BOT_TOKEN);
+
+// // ==========================================
+// // DEBUGGING MIDDLEWARE
+// // ==========================================
+// // This prints incoming activity directly to your terminal window
+// bot.use(async (ctx, next) => {
+//   if (ctx.message) {
+//     console.log(`📥 [Incoming] Message from User ID ${ctx.from.id} in Chat Type: ${ctx.chat.type}`);
+//   }
+//   return next();
+// });
+
+// // ==========================================
+// // BOT COMMANDS & LOGIC
+// // ==========================================
+
+// // Welcome message for users opening a Private Message (PM) with the bot
+// bot.start((ctx) => {
+//   if (ctx.chat.type !== 'private') return; // Guard clause: Ignore if typed in a public group
+  
+//   ctx.reply(
+//     "👋 **ሰላም ዉድ የ AASTU choir አባላት እንኳን ወደ ሃሳብ መስጫ ሳጥን በደህና መጡ !**\n\n" +
+//     "ሃሳባችሁብ በነጻነት መስጠት ወደምችሉበት ቦታ መጥታቿል  እንኳን ደስ አላቹ , ያላችሁን ማኒኛውንም ሃሳብ፣ አስተያየት፣ እንዲደርግ የሚትፈሊጉትንም ነገር እንዲሁም ቅሬታም ካላቹ በጌታ ፍቅር አስቀምጡልን እንወዳችኋለን"   +
+//     "Your identity will be kept **100% anonymous**, and your message will be forwarded straight to the LEADERS",
+//     { parse_mode: 'Markdown' }
+//   );
+// });
+
+// // Handle incoming text suggestions
+// bot.on('text', async (ctx) => {
+//   if (ctx.chat.type !== 'private') return;
+
+//   try {
+//     // Send the anonymized message to the admin group
+//     await ctx.telegram.sendMessage(
+//       ADMIN_GROUP_ID,
+//       `💡 **New Anonymous Suggestion:**\n\n${ctx.message.text}`,
+//       { parse_mode: 'Markdown' }
+//     );
+
+//     // Confirm receipt to the user
+//     await ctx.reply("✨ Thank you! Your suggestion has been delivered anonymously to choir leadres"
+                      
+//     );
+//     console.log(`✅ Successfully routed text suggestion to admin group.`);
+//   } catch (error) {
+//     console.error("❌ Failed to route text suggestion:", error);
+//     await ctx.reply("❌ Oops! Something went wrong while delivering your message. Please make sure the bot is added to the admin group.");
+//   }
+// });
+
+// // Handle rich media suggestions (Photos, Voice notes, Videos, and Documents)
+// bot.on(['photo', 'voice', 'video', 'document'], async (ctx) => {
+//   if (ctx.chat.type !== 'private') return;
+
+//   try {
+//     // Identify the type of media for the admin notification
+//     let mediaType = 'Media File';
+//     if (ctx.message.photo) mediaType = 'Photo';
+//     if (ctx.message.voice) mediaType = 'Voice Note';
+//     if (ctx.message.video) mediaType = 'Video';
+//     if (ctx.message.document) mediaType = 'Document';
+
+//     // 1. Alert the admins that media has arrived
+//     await ctx.telegram.sendMessage(
+//       ADMIN_GROUP_ID, 
+//       `📁 **New Anonymous ${mediaType} Received:**`, 
+//       { parse_mode: 'Markdown' }
+//     );
+    
+//     // 2. Clone and send the media without standard forwarding tags (keeps it anonymous)
+//     await ctx.telegram.copyMessage(ADMIN_GROUP_ID, ctx.chat.id, ctx.message.message_id);
+    
+//     // 3. Confirm receipt to the user
+//     await ctx.reply(`✨ Your ${mediaType.toLowerCase()} has been delivered anonymously.`);
+//     console.log(`✅ Successfully routed ${mediaType.toLowerCase()} to admin group.`);
+//   } catch (error) {
+//     console.error("❌ Failed to route media suggestion:", error);
+//     await ctx.reply("❌ Failed to deliver your media. The admin group settings might be restricting media files from bots.");
+//   }
+// });
+
+// // ==========================================
+// // BOT LAUNCH
+// // ==========================================
+// bot.launch()
+//   .then(() => console.log('🚀 Anonymous Suggestion Bot is live and listening!'))
+//   .catch((err) => console.error('❌ Failed to start the bot:', err));
+
+// // Graceful stop processes for terminal termination
+// process.once('SIGINT', () => bot.stop('SIGINT'));
+// process.once('SIGTERM', () => bot.stop('SIGTERM'));
+
+
+
+
+require('dotenv').config(); // Automatically reads your .env file
 const { Telegraf } = require('telegraf');
 
+// Pull values safely from the environment vault
 const BOT_TOKEN = process.env.BOT_TOKEN; 
-const ADMIN_GROUP_ID = process.env.ADMIN_GROUP_ID;
+const ADMIN_GROUP_ID = process.env.ADMIN_GROUP_ID; 
 
-// Quick sanity check to make sure your .env variables are loading
+// Safety check to ensure the variables actually loaded
 if (!BOT_TOKEN || !ADMIN_GROUP_ID) {
-  console.error("❌ Error: BOT_TOKEN or ADMIN_GROUP_ID is missing in your .env file!");
+  console.error("❌ Error: BOT_TOKEN or ADMIN_GROUP_ID is completely missing from your .env file!");
   process.exit(1);
 }
 
 const bot = new Telegraf(BOT_TOKEN);
-const ADMIN_GROUP_ID = -1003847184413;
-// Welcome message
+
+// ==========================================
+// DEBUGGING MIDDLEWARE
+// ==========================================
+// This prints incoming activity directly to your terminal window
+bot.use(async (ctx, next) => {
+  if (ctx.message) {
+    console.log(`📥 [Incoming] Message from User ID ${ctx.from.id} in Chat Type: ${ctx.chat.type}`);
+  }
+  return next();
+});
+
+// ==========================================
+// BOT COMMANDS & LOGIC
+// ==========================================
+
+// Welcome message for users opening a Private Message (PM) with the bot
 bot.start((ctx) => {
-  if (ctx.chat.type !== 'private') return;
-  ctx.reply("👋 Welcome! Send me your ideas, comments, or suggestions. Your identity will be kept 100% anonymous.");
+  if (ctx.chat.type !== 'private') return; // Guard clause: Ignore if typed in a public group
+  
+  ctx.reply(
+    "👋 **ሰላም ዉድ የ AASTU choir አባላት እንኳን ወደ ሃሳብ መስጫ ሳጥን በደህና መጡ !**\n\n" +
+    "ሃሳባችሁብ በነጻነት መስጠት ወደምችሉበት ቦታ መጥታቿል  እንኳን ደስ አላቹ , ያላችሁን ማኒኛውንም ሃሳብ፣ አስተያየት፣ እንዲደርግ የሚትፈሊጉትንም ነገር እንዲሁም ቅሬታም ካላቹ በጌታ ፍቅር አስቀምጡልን እንወዳችኋለን\n\n"   +
+    "Your identity will be kept **100% anonymous**, and your message will be forwarded straight to the LEADERS",
+    { parse_mode: 'Markdown' }
+  );
 });
 
 // Handle incoming text suggestions
@@ -23,37 +156,60 @@ bot.on('text', async (ctx) => {
   if (ctx.chat.type !== 'private') return;
 
   try {
-    // Re-route text to the admin group anonymously
+    // Send the anonymized message to the admin group
     await ctx.telegram.sendMessage(
       ADMIN_GROUP_ID,
       `💡 **New Anonymous Suggestion:**\n\n${ctx.message.text}`,
       { parse_mode: 'Markdown' }
     );
-    await ctx.reply("✨ Thank you! Your suggestion has been delivered anonymously to the admins.");
+
+    // Confirm receipt to the user
+    await ctx.reply("✨ Thank you! Your suggestion has been delivered anonymously to choir leaders");
+    console.log(`✅ Successfully routed text suggestion to admin group.`);
   } catch (error) {
-    console.error("Failed to route suggestion:", error);
-    await ctx.reply("❌ Something went wrong while delivering your message.");
+    console.error("❌ Failed to route text suggestion:", error);
+    await ctx.reply("❌ Oops! Something went wrong while delivering your message. Please make sure the bot is added to the admin group.");
   }
 });
 
-// Handle rich media (Photos/Voice notes) anonymously
+// Handle rich media suggestions (Photos, Voice notes, Videos, and Documents)
 bot.on(['photo', 'voice', 'video', 'document'], async (ctx) => {
   if (ctx.chat.type !== 'private') return;
 
   try {
-    const mediaType = ctx.message.photo ? 'Photo' : ctx.message.voice ? 'Voice Note' : 'Media';
-    await ctx.telegram.sendMessage(ADMIN_GROUP_ID, `📁 **New Anonymous ${mediaType}:**`);
+    // Identify the type of media for the admin notification
+    let mediaType = 'Media File';
+    if (ctx.message.photo) mediaType = 'Photo';
+    if (ctx.message.voice) mediaType = 'Voice Note';
+    if (ctx.message.video) mediaType = 'Video';
+    if (ctx.message.document) mediaType = 'Document';
+
+    // 1. Alert the admins that media has arrived
+    await ctx.telegram.sendMessage(
+      ADMIN_GROUP_ID, 
+      `📁 **New Anonymous ${mediaType} Received:**`, 
+      { parse_mode: 'Markdown' }
+    );
     
-    // Safely copies the media without revealing the sender
+    // 2. Clone and send the media without standard forwarding tags (keeps it anonymous)
     await ctx.telegram.copyMessage(ADMIN_GROUP_ID, ctx.chat.id, ctx.message.message_id);
-    await ctx.reply("✨ Your media file has been delivered anonymously.");
+    
+    // 3. Confirm receipt to the user
+    await ctx.reply(`✨ Your ${mediaType.toLowerCase()} has been delivered anonymously.`);
+    console.log(`✅ Successfully routed ${mediaType.toLowerCase()} to admin group.`);
   } catch (error) {
-    console.error("Failed to route media:", error);
-    await ctx.reply("❌ Failed to deliver your media.");
+    console.error("❌ Failed to route media suggestion:", error);
+    await ctx.reply("❌ Failed to deliver your media. The admin group settings might be restricting media files from bots.");
   }
 });
 
-bot.launch().then(() => console.log('🚀 Anonymous Suggestion Bot is live!'));
+// ==========================================
+// BOT LAUNCH
+// ==========================================
+bot.launch()
+  .then(() => console.log('🚀 Anonymous Suggestion Bot is live and listening!'))
+  .catch((err) => console.error('❌ Failed to start the bot:', err));
 
+// Graceful stop processes for terminal termination
 process.once('SIGINT', () => bot.stop('SIGINT'));
 process.once('SIGTERM', () => bot.stop('SIGTERM'));
