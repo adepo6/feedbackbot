@@ -215,9 +215,79 @@
 // process.once('SIGTERM', () => bot.stop('SIGTERM'));
 
 
+// require('dotenv').config();
+// const { Telegraf } = require('telegraf');
+// const http = require('http'); // 👈 Built-in Node tool
+
+// const BOT_TOKEN = process.env.BOT_TOKEN; 
+// const ADMIN_GROUP_ID = process.env.ADMIN_GROUP_ID; 
+
+// if (!BOT_TOKEN || !ADMIN_GROUP_ID) {
+//   console.error("❌ Error: BOT_TOKEN or ADMIN_GROUP_ID is missing!");
+//   process.exit(1);
+// }
+
+// const bot = new Telegraf(BOT_TOKEN);
+
+// // 🌐 DUMMY WEB SERVER FOR RENDER (Keeps the bot awake)
+// const server = http.createServer((req, res) => {
+//   res.writeHead(200, { 'Content-Type': 'text/plain' });
+//   res.end('AASTU Choir Bot is running smoothly!\n');
+// });
+
+// // Render gives us a dynamic PORT variable automatically
+// const PORT = process.env.PORT || 3000;
+// server.listen(PORT, () => {
+//   console.log(`🌍 Dummy server listening on port ${PORT}`);
+// });
+
+// // ==========================================
+// // BOT COMMANDS & LOGIC (Keep exactly the same)
+// // ==========================================
+
+// bot.start((ctx) => {
+//   if (ctx.chat.type !== 'private') return;
+//   ctx.reply(
+//     "👋 **ሰላም ዉድ የ AASTU choir አባላት እንኳን ወደ ሃሳብ መስጫ ሳጥን በደህና መጡ !**\n\n" +
+//     "ያላችሁን ማኒኛውንም ሃሳብ፣ አስተያየት፣ እንዲደርግ የምትፈሊጉትንም ነገር እንዲሁም ቅሬታም ካላቹ በጌታ ፍቅር አስቀምጡልን እንወዳችኋለን\n\n" +
+//     "Your identity will be kept **100% anonymous**, and your message will be forwarded straight to the LEADERS",
+//     { parse_mode: 'Markdown' }
+//   );
+// });
+
+// bot.on('text', async (ctx) => {
+//   if (ctx.chat.type !== 'private') return;
+//   try {
+//     await ctx.telegram.sendMessage(ADMIN_GROUP_ID, `💡 **New Anonymous Suggestion:**\n\n${ctx.message.text}`, { parse_mode: 'Markdown' });
+//     await ctx.reply("✨ Thank you! Your suggestion has been delivered anonymously to choir leaders");
+//   } catch (error) {
+//     console.error("❌ Failed to route text:", error);
+//   }
+// });
+
+// bot.on(['photo', 'voice', 'video', 'document'], async (ctx) => {
+//   if (ctx.chat.type !== 'private') return;
+//   try {
+//     let mediaType = ctx.message.photo ? 'Photo' : ctx.message.voice ? 'Voice Note' : ctx.message.video ? 'Video' : 'Document';
+//     await ctx.telegram.sendMessage(ADMIN_GROUP_ID, `📁 **New Anonymous ${mediaType} Received:**`, { parse_mode: 'Markdown' });
+//     await ctx.telegram.copyMessage(ADMIN_GROUP_ID, ctx.chat.id, ctx.message.message_id);
+//     await ctx.reply(`✨ Your ${mediaType.toLowerCase()} has been delivered anonymously.`);
+//   } catch (error) {
+//     console.error("❌ Failed to route media:", error);
+//   }
+// });
+
+// bot.launch().then(() => console.log('🚀 Anonymous Suggestion Bot is live!'));
+
+// process.once('SIGINT', () => bot.stop('SIGINT'));
+// process.once('SIGTERM', () => bot.stop('SIGTERM'));
+
+
+
+
 require('dotenv').config();
 const { Telegraf } = require('telegraf');
-const http = require('http'); // 👈 Built-in Node tool
+const http = require('http'); 
 
 const BOT_TOKEN = process.env.BOT_TOKEN; 
 const ADMIN_GROUP_ID = process.env.ADMIN_GROUP_ID; 
@@ -235,14 +305,13 @@ const server = http.createServer((req, res) => {
   res.end('AASTU Choir Bot is running smoothly!\n');
 });
 
-// Render gives us a dynamic PORT variable automatically
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => {
+server.listen(PORT, '0.0.0.0', () => { // Added '0.0.0.0' for strict cloud binding
   console.log(`🌍 Dummy server listening on port ${PORT}`);
 });
 
 // ==========================================
-// BOT COMMANDS & LOGIC (Keep exactly the same)
+// BOT COMMANDS & LOGIC
 // ==========================================
 
 bot.start((ctx) => {
@@ -265,15 +334,23 @@ bot.on('text', async (ctx) => {
   }
 });
 
+// 🛠️ FIXED THE ARRAY MATCHING HERE FOR TELEGRAF V4
 bot.on(['photo', 'voice', 'video', 'document'], async (ctx) => {
   if (ctx.chat.type !== 'private') return;
   try {
-    let mediaType = ctx.message.photo ? 'Photo' : ctx.message.voice ? 'Voice Note' : ctx.message.video ? 'Video' : 'Document';
+    // Check fields securely using standard javascript object checks
+    let mediaType = 'File';
+    if (ctx.message.photo) mediaType = 'Photo';
+    else if (ctx.message.voice) mediaType = 'Voice Note';
+    else if (ctx.message.video) mediaType = 'Video';
+    else if (ctx.message.document) mediaType = 'Document';
+
     await ctx.telegram.sendMessage(ADMIN_GROUP_ID, `📁 **New Anonymous ${mediaType} Received:**`, { parse_mode: 'Markdown' });
     await ctx.telegram.copyMessage(ADMIN_GROUP_ID, ctx.chat.id, ctx.message.message_id);
     await ctx.reply(`✨ Your ${mediaType.toLowerCase()} has been delivered anonymously.`);
   } catch (error) {
     console.error("❌ Failed to route media:", error);
+    await ctx.reply("⚠️ Sorry, there was an issue sending your file. Please try again.");
   }
 });
 
