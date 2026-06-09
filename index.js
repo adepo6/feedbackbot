@@ -249,7 +249,7 @@ bot.start((ctx) => {
   if (ctx.chat.type !== 'private') return;
   ctx.reply(
     "👋 **ሰላም ዉድ የ AASTU choir አባላት እንኳን ወደ ሃሳብ መስጫ ሳጥን በደህና መጡ !**\n\n" +
-    "ያላችሁን ማኒኛውንም ሃሳብ፣ አስተያየት፣ እንዲደርግ የሚትፈሊጉትንም ነገር እንዲሁም ቅሬታም ካላቹ በጌታ ፍቅር አስቀምጡልን እንወዳችኋለን\n\n" +
+    "ያላችሁን ማኒኛውንም ሃሳብ፣ አስተያየት፣ እንዲደርግ የምትፈሊጉትንም ነገር እንዲሁም ቅሬታም ካላቹ በጌታ ፍቅር አስቀምጡልን እንወዳችኋለን\n\n" +
     "Your identity will be kept **100% anonymous**, and your message will be forwarded straight to the LEADERS",
     { parse_mode: 'Markdown' }
   );
